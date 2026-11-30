@@ -67,7 +67,8 @@ simplest the first time) or Wi-Fi. Give the taps for that route only, as a short
 **check**: `claude-tele-connect check --json`. It finds the phone's audio mode and saves it.
 - `audio_mode: "phone"`: works over adb alone.
 - `audio_mode: "bluetooth"`: the phone needs Bluetooth audio (Windows/Linux only). Help the user pair the phone
-  with the computer in Bluetooth settings with **Calls** allowed, and see the README's "Bluetooth mode".
+  with the computer in Bluetooth settings with **Calls** allowed. See
+  [Bluetooth mode](https://github.com/CyberTron957/claude-tele-connect/blob/master/docs/usage.md#bluetooth-mode).
   Say this mode is new and has had little real-phone testing.
 - `audio_mode: null` with a Bluetooth problem on macOS: say plainly this phone can't be used from a Mac.
 

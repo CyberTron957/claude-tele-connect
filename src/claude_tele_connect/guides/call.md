@@ -7,8 +7,9 @@ assistant calling on the user's behalf.
 
 ## 1. Make sure the tool works
 
-Run `claude-tele-connect --version`. If the command is missing, install it and set it up: see the README's install prompt, or
-run `claude-tele-connect guide setup` once installed.
+Run `claude-tele-connect --version`. If the command is missing, use the install prompt in the
+[AI agent guide](https://github.com/CyberTron957/claude-tele-connect/blob/master/docs/ai.md).
+Run `claude-tele-connect guide setup` once installed.
 
 On first use, or after any error about the phone or the AI voice, run `claude-tele-connect status --json`.
 If `ready` is false, follow `claude-tele-connect guide setup` to fix what `next` names (most fixes need the user to act on
