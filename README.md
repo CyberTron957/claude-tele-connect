@@ -294,10 +294,10 @@ settings when you're not using it.
 
 ## Responsible use
 
-- You are responsible for every call. Only call people and businesses that would expect it.
+- You are responsible for every call.
 - Calls from your number are covered by the consent, recording and unsolicited-call rules where you live
   (for example TRAI in India, TCPA in the US).
-- The AI always says it is an AI assistant calling on your behalf. Don't remove that.
+- The AI says it is an AI assistant calling on your behalf.
 - claude-tele-connect refuses to dial emergency numbers. Call emergency services yourself.
 - Transcripts in `~/.claude-tele-connect/calls` contain other people's words. Keep them private.
 
