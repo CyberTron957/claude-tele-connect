@@ -27,6 +27,8 @@ class PhoneError(RuntimeError):
 
 
 _selected = ""  # set by ensure_device(): the adb serial every later command is pinned to
+_selected_serial = ""  # physical phone identity, stable across transports
+_ADDRESS = re.compile(r"[\w.-]+:\d+")
 
 
 def _target() -> list[str]:
@@ -105,31 +107,103 @@ async def adb_async(*args: str, timeout: float = 10, retry: bool = True) -> str:
     return out.decode(errors="replace")
 
 
-def ensure_device(wait: float = 8) -> str:
-    """Pick the phone to use and pin all adb commands to it. If nothing is online, keep trying for
-    `wait` seconds to reconnect wireless-debugging devices found via mDNS (Wi-Fi links drop briefly
-    when the phone's Wi-Fi power saving kicks in, and the port changes after a restart)."""
-    global _selected
-    end = time.time() + wait
-    online = _online()
-    while not online and time.time() < end:
-        if re.fullmatch(r"[\w.\-]+:\d+", config.ADB_DEVICE):  # a fixed ip:port works even where mDNS is blocked
-            _host("connect", config.ADB_DEVICE, timeout=5)
-        for line in _host("mdns", "services").splitlines():
-            if "_adb-tls-connect._tcp" in line and line.split():
-                _host("connect", line.split()[-1], timeout=5)
+def _wireless_services() -> dict[str, str]:
+    services = {}
+    for row in _host("mdns", "services", timeout=2).splitlines():
+        fields = row.split()
+        if len(fields) == 3 and fields[1] == "_adb-tls-connect._tcp":
+            name, kind, address = fields
+            services[f"{name}.{kind}"] = address
+    return services
+
+
+def _serial(device: str) -> str:
+    serial = _host("-s", device, "shell", "getprop", "ro.serialno", timeout=2).strip()
+    return serial if re.fullmatch(r"[\w.-]+", serial) and serial.lower() != "unknown" else ""
+
+
+def _select(device: str, serial: str) -> str:
+    global _selected, _selected_serial
+    _selected, _selected_serial = device, serial
+    return device
+
+
+def remember_device() -> None:
+    """Save an automatically selected phone during setup or status checks."""
+    if _selected_serial and not config.PHONE_SERIAL and not config.ADB_DEVICE:
+        from . import onboard
+
+        onboard.save({onboard.key_name("PHONE_SERIAL"): _selected_serial})
+
+
+def select_device(device: str) -> str:
+    """Remember the identity behind an explicitly chosen, authorized adb transport."""
+    if device not in _online():
+        raise PhoneError(f"{device} isn't online. Run 'adb devices' to see available devices.")
+    serial = _serial(device)
+    if not serial:
+        raise PhoneError(f"Couldn't read the phone's serial over {device}. Reconnect and try again.")
+    from . import onboard
+
+    values = {
+        onboard.key_name("PHONE_SERIAL"): serial,
+        onboard.key_name("PHONE_ADDRESS"): device if _ADDRESS.fullmatch(device) else "",
+        onboard.key_name("ADB_DEVICE"): "",
+    }
+    if config.PHONE_SERIAL and config.PHONE_SERIAL != serial:
+        values[onboard.key_name("AUDIO")] = ""
+    onboard.save(values)
+    return _select(device, serial)
+
+
+def ensure_device(wait: float = 8, *, device: str = "", paired_host: str = "") -> str:
+    """Resolve the selected phone to its current adb transport."""
+    wanted = "" if device or paired_host else _selected_serial or (
+        config.PHONE_SERIAL if not config.ADB_DEVICE else "")
+    pinned = device or ("" if paired_host or wanted else _selected or config.ADB_DEVICE)
+    end = time.monotonic() + wait
+    while True:
         online = _online()
-        if not online:
-            time.sleep(1.0)
-            online = _online()
-    if not online:
-        raise PhoneError("No authorized phone found over adb (USB debugging or Wireless debugging on? "
-                         "same Wi-Fi? paired once with 'adb pair'?)")
-    if config.ADB_DEVICE in online:
-        _selected = config.ADB_DEVICE
-    else:  # prefer plain serials / ip:port over duplicate mDNS-named entries for the same phone
-        _selected = next((d for d in online if "_adb-tls" not in d), online[0])
-    return _selected
+        services = _wireless_services() if paired_host else {}
+        if paired_host:
+            eligible = {name for name, address in services.items()
+                        if address.rsplit(":", 1)[0] == paired_host}
+            eligible.update(services[name] for name in tuple(eligible))
+            eligible.update(d for d in online if d.rsplit(":", 1)[0] == paired_host and ":" in d)
+            online = [d for d in online if d in eligible]
+        if pinned in online:
+            return _select(pinned, _serial(pinned))
+        if not pinned:
+            candidates = {}
+            for transport in sorted(online, key=lambda d: "_adb-tls" in d):
+                serial = _serial(transport)
+                if not wanted or serial == wanted:
+                    candidates.setdefault(serial or transport, (transport, serial))
+            if len(candidates) == 1:
+                return _select(*next(iter(candidates.values())))
+            if len(candidates) > 1:
+                raise PhoneError("Multiple adb devices are online. Choose your phone with "
+                                 "'claude-tele-connect phone select <device>' from 'adb devices'.")
+        if time.monotonic() >= end:
+            break
+        if _ADDRESS.fullmatch(pinned):
+            _host("connect", pinned, timeout=2)
+        elif not pinned:
+            services = services if paired_host else _wireless_services()
+            addresses = [address for name, address in services.items() if name not in online
+                         and (not paired_host or address.rsplit(":", 1)[0] == paired_host)]
+            if wanted == config.PHONE_SERIAL and wanted and _ADDRESS.fullmatch(config.PHONE_ADDRESS):
+                addresses.append(config.PHONE_ADDRESS)
+            for address in dict.fromkeys(addresses):
+                if time.monotonic() >= end:
+                    break
+                if address not in online:
+                    _host("connect", address, timeout=2)
+        time.sleep(min(0.5, max(0, end - time.monotonic())))
+    raise PhoneError("No authorized connection for the selected phone. Turn on Wireless debugging on the "
+                     "same Wi-Fi and retry. If discovery fails, run 'claude-tele-connect phone connect <ip:port>' "
+                     "with the address on the main Wireless debugging screen. Pair again only if this computer "
+                     "is missing from Paired devices.")
 
 
 def push_dex() -> None:

@@ -65,6 +65,7 @@ def check(a) -> int:
     ok = True
     print("Phone (adb)")
     serial = phone.ensure_device()
+    phone.remember_device()
     phone.push_dex()
     info = phone.probe()
     print(f"  connected: {serial}  ({info['model'] or 'unknown model'}, Android SDK {info['sdk']})")
@@ -270,9 +271,9 @@ def main(argv=None) -> int:
     ky.add_argument("--no-browser", action="store_true", help="only print the form's address")
     ky.add_argument("--timeout", type=float, default=600, help="seconds to wait for the form (default 600)")
 
-    ph = sub.add_parser("phone", help="connect the phone: pair / connect over Wi-Fi, or show status")
-    ph.add_argument("action", choices=("pair", "connect", "status"))
-    ph.add_argument("address", nargs="?", help="ip:port from the phone's Wireless debugging screen")
+    ph = sub.add_parser("phone", help="pair, connect, select a phone, or show status")
+    ph.add_argument("action", choices=("pair", "connect", "select", "status"))
+    ph.add_argument("address", nargs="?", help="ip:port for pair/connect, or a device from adb devices for select")
     ph.add_argument("code", nargs="?", help="pair: the 6-digit pairing code")
     ph.add_argument("--json", action="store_true")
 

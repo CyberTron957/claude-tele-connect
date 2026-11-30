@@ -55,11 +55,14 @@ simplest the first time) or Wi-Fi. Give the taps for that route only, as a short
   enter the PIN.
 - USB: Settings → Developer options → **USB debugging** on; plug in; tap **Allow** (tick "Always allow").
   Then `claude-tele-connect phone status --json`. If `devices` shows `unauthorized`, they haven't tapped Allow yet.
-- Wi-Fi (same network): Settings → Developer options → **Wireless debugging** on → **Pair device with pairing
-  code**. Ask the user to read you the IP address & port and the 6-digit code from that dialog (short-lived
-  and fine to share), then `claude-tele-connect phone pair <ip:port> <code> --json`. If it says paired but no
-  device, ask for the address at the top of the Wireless debugging screen and run
-  `claude-tele-connect phone connect <ip:port> --json`.
+- Wi-Fi (same network): Settings → Developer options → **Wireless debugging** on. Retry
+  `claude-tele-connect phone status --json`. If discovery fails and the computer is under **Paired devices**,
+  use the address at the top of the main Wireless debugging screen with
+  `claude-tele-connect phone connect <ip:port> --json`. Only ask for a new pairing code if the computer is
+  missing from **Paired devices**. In that case use **Pair device with pairing code** and run
+  `claude-tele-connect phone pair <ip:port> <code> --json` with the address and code from that dialog.
+  If several devices are online, ask which phone to use and run
+  `claude-tele-connect phone select <device from adb devices> --json`.
 
 **check**: `claude-tele-connect check --json`. It finds the phone's audio mode and saves it.
 - `audio_mode: "phone"`: works over adb alone.

@@ -68,6 +68,8 @@ OWNER_PRONOUNS = _get("OWNER_PRONOUNS")
 # adb device, e.g. 192.168.1.20:40031 (wireless debugging) or a USB serial. Only needed when several
 # phones are connected, or where Wi-Fi discovery is blocked (then the ip:port is connected directly).
 ADB_DEVICE = _get("ADB_DEVICE")
+PHONE_SERIAL = _get("PHONE_SERIAL")
+PHONE_ADDRESS = _get("PHONE_ADDRESS")
 # Default country code for 10-digit numbers without one (e.g. 91 for India, 1 for the US). Empty = leave as is.
 COUNTRY_CODE = _get("COUNTRY_CODE")
 

@@ -91,6 +91,7 @@ def status() -> dict:
     if adb_ok:
         try:
             serial = phone.ensure_device(wait=2)
+            phone.remember_device()
             st["phone"] = {"done": True, "device": serial, "model": onboard.phone_model()}
         except phone.PhoneError as e:
             devs = onboard.devices()
@@ -123,10 +124,11 @@ def next_step(st: dict) -> dict:
         if st["phone"].get("unauthorized"):
             return {"step": "phone", "do": "ask the user to tap Allow on the phone (Always allow from this computer)",
                     "why": "the phone is connected but not authorized"}
-        return {"step": "phone", "do": "USB: user turns on USB debugging, plugs in, taps Allow. Wi-Fi: user opens "
-                                       "Wireless debugging > Pair device with pairing code and reads you the IP:port and "
-                                       "code, then: claude-tele-connect phone pair <ip:port> <code>",
-                "why": "no phone connected over adb"}
+        return {"step": "phone", "do": "Turn on Wireless debugging and retry phone status. If the computer is "
+                                       "paired, use phone connect <ip:port> from the main screen. Only if it is "
+                                       "missing from Paired devices, use phone pair <ip:port> <code>. For USB, "
+                                       "plug in and tap Allow.",
+                "why": st["phone"].get("error") or "no phone connected over adb"}
     if not st["audio"]["confirmed"]:
         return {"step": "check", "do": "claude-tele-connect check --json", "why": "find the phone's audio mode"}
     return {"step": "done", "do": "optional: claude-tele-connect test-voice --json, then a test call the user approves",
@@ -284,21 +286,26 @@ def cmd_phone(a) -> int:
         if not out["paired"]:
             out["error"] = msg[:300] or "no answer"
         else:
-            out["device"] = onboard.wait_for_phone(15)
-            if not out["device"]:
-                out["hint"] = ("paired, but the phone wasn't found automatically: ask for the address at the top of "
-                               "the Wireless debugging screen and run: claude-tele-connect phone connect <ip:port>")
+            try:
+                device = phone.ensure_device(wait=10, paired_host=a.address.rsplit(":", 1)[0])
+                out["device"] = phone.select_device(device)
+            except phone.PhoneError as e:
+                out["hint"] = str(e)
     elif a.action == "connect":
         if not re.fullmatch(r"[\w.\-]+:\d+", a.address or ""):
             raise phone.PhoneError("usage: claude-tele-connect phone connect <ip:port>")
-        phone._host("connect", a.address, timeout=10)
-        out["device"] = onboard.wait_for_phone(10)
-        if out["device"]:
-            onboard.save({onboard.key_name("ADB_DEVICE"): a.address})
-            out["saved_adb_device"] = a.address
+        try:
+            out["device"] = phone.select_device(phone.ensure_device(wait=10, device=a.address))
+        except phone.PhoneError as e:
+            out["error"] = str(e)
+    elif a.action == "select":
+        if not a.address:
+            raise phone.PhoneError("usage: claude-tele-connect phone select <device from adb devices>")
+        out["device"] = phone.select_device(a.address)
     else:  # status
         try:
             out["device"] = phone.ensure_device(wait=3)
+            phone.remember_device()
         except phone.PhoneError as e:
             out["device"], out["error"] = "", str(e)
         out["devices"] = onboard.devices()
@@ -335,6 +342,7 @@ def check_json(a) -> int:
     out = {"ok": True, "problems": []}
     try:
         out["device"] = phone.ensure_device()
+        phone.remember_device()
         phone.push_dex()
         info = phone.probe()
         out.update(model=info["model"], android_sdk=info["sdk"], interceptable=info["interceptable"],

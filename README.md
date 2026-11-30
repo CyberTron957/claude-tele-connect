@@ -164,6 +164,7 @@ Rerun one step with `claude-tele-connect setup --step you|voice|phone|check|call
 | `claude-tele-connect setup --owner "Sam" --provider gemini [--country-code 91 --stt/--llm/--tts ...]` | Saves exactly the options given |
 | `claude-tele-connect key [gemini openai xai elevenlabs ...]` | Opens a form on `127.0.0.1` in your browser to paste API keys, so keys never pass through the AI (`--stdin` for scripts) |
 | `claude-tele-connect phone pair <ip:port> <code>` / `phone connect <ip:port>` / `phone status` | Wireless debugging pairing and connection |
+| `claude-tele-connect phone select <device>` | Remember a specific phone from `adb devices` |
 | `claude-tele-connect test-voice [--json]` | A short live test of the AI voice, no phone call |
 | `claude-tele-connect check --json` | Phone check; saves the audio mode |
 
@@ -195,10 +196,12 @@ USB is simplest for the first test; wireless is easier day to day.
 4. `adb devices` should list the phone within a few seconds. If not, `adb connect <ip>:<port>` with the
    address shown at the top of the Wireless debugging screen (not the pairing port).
 
-Good to know: wireless debugging **changes its port** whenever it restarts, and Android **turns it off**
-when the phone changes Wi-Fi network or reboots. claude-tele-connect finds the new port by itself and rides out short
-drops; if wireless debugging got switched off, turn it back on. For a phone that sits on your desk, USB is
-the most reliable.
+The connection address can change. claude-tele-connect remembers your phone and uses mDNS to find its
+current address. If Wireless debugging switches off, turn it back on and run `claude-tele-connect phone status`.
+If discovery is blocked, run `claude-tele-connect phone connect <ip:port>` with the current address from the main
+Wireless debugging screen. Pair again only if the computer is missing from **Paired devices**.
+If several phones are online during setup, choose one with `claude-tele-connect phone select <device>`
+using its entry from `adb devices`. USB is the most reliable connection for a desk phone.
 
 #### 4. Check
 
@@ -261,7 +264,7 @@ Settings (in `~/.claude-tele-connect/.env`, a `.env` in the current folder, or e
 | `CLAUDE_TELE_CONNECT_OWNER` | Your name, as the AI says it |
 | `CLAUDE_TELE_CONNECT_OWNER_PRONOUNS` | Optional. Without it, the AI refers to you by name only |
 | `CLAUDE_TELE_CONNECT_COUNTRY_CODE` | Country code added to 10-digit numbers saved without one |
-| `CLAUDE_TELE_CONNECT_ADB_DEVICE` | Pin a phone (serial or ip:port) when several are connected, or when Wi-Fi discovery is blocked |
+| `CLAUDE_TELE_CONNECT_ADB_DEVICE` | Override the remembered phone with a specific adb transport (serial or ip:port) |
 | `CLAUDE_TELE_CONNECT_AUDIO` | `phone` (default) or `bluetooth` |
 | `CLAUDE_TELE_CONNECT_BT_DEVICE` | Bluetooth mode: part of the audio device name, if it isn't found automatically |
 | `CLAUDE_TELE_CONNECT_MODEL`, `CLAUDE_TELE_CONNECT_VOICE` | Model and voice for the chosen provider |
@@ -305,10 +308,9 @@ settings when you're not using it.
 
 | Problem | Fix |
 |---|---|
-| "No authorized phone found over adb" | Wireless debugging may have switched off (it does when the phone changes Wi-Fi). Turn it on, or plug in USB. |
-| `adb devices` shows `offline` | Wireless debugging restarted on a new port: `adb mdns services`, then `adb connect <address>`, or just rerun claude-tele-connect. |
-| Windows: phone not found over Wi-Fi | Windows Firewall may block adb's discovery. Set `CLAUDE_TELE_CONNECT_ADB_DEVICE=<ip>:<port>` (from the Wireless debugging screen), or allow adb.exe through the firewall. |
-| "more than one device/emulator" | The phone is connected twice (USB and Wi-Fi). Set `CLAUDE_TELE_CONNECT_ADB_DEVICE`, or disconnect one. |
+| "No authorized connection for the selected phone" | Turn Wireless debugging back on, or plug in USB. If discovery fails, use `phone connect <ip:port>` with the current address. |
+| Windows: phone not found over Wi-Fi | Windows Firewall may block adb's discovery. Try `claude-tele-connect phone connect <ip:port>`, or allow adb.exe through the firewall. |
+| "Multiple adb devices are online" | Run `adb devices` and choose your phone with `claude-tele-connect phone select <device>`. |
 | Check says interception is NOT supported | Use Bluetooth mode on a Windows or Linux computer. |
 | Bluetooth: "No Bluetooth hands-free audio for the phone" | Check *Calls* is on for the computer in the phone's Bluetooth settings, and reconnect. On Windows, try during a call or pass `--bt-device`. |
 | The call connects but the AI hears nothing | In Bluetooth mode, the phone may be sending audio to other earbuds or a car; disconnect those. |

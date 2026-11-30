@@ -363,10 +363,11 @@ def step_phone() -> bool:
         return False
     try:
         serial = phone.ensure_device(wait=3)
+        phone.remember_device()
         ok(f"Phone connected: {phone_model() or serial} ({serial})")
         return True
-    except phone.PhoneError:
-        pass
+    except phone.PhoneError as e:
+        note(str(e))
     say("First, turn on Developer options on the phone (once):")
     say("  Settings -> About phone -> (Software information) -> tap Build number 7 times, enter your PIN.")
     say()
@@ -379,6 +380,18 @@ def step_phone() -> bool:
         ask("Press Enter when it's plugged in")
         serial = wait_for_phone(60)
     else:
+        say("Turn on Wireless debugging and check Paired devices.")
+        if yes("Is this computer already listed?", True):
+            main = ask("IP address & port at the top of the Wireless debugging screen")
+            try:
+                if not re.fullmatch(r"[\w.\-]+:\d+", main):
+                    raise phone.PhoneError("Enter the connection address as IP:port.")
+                serial = phone.select_device(phone.ensure_device(wait=10, device=main))
+            except phone.PhoneError as e:
+                bad(str(e))
+                return False
+            ok(f"Phone connected: {phone_model() or serial} ({serial})")
+            return True
         say("On the phone: Settings -> Developer options -> Wireless debugging -> turn it on,")
         say("then tap \"Pair device with pairing code\". Keep that screen open.")
         serial = ""
@@ -395,23 +408,25 @@ def step_phone() -> bool:
                 continue
             ok("Paired")
             say("Looking for the phone on the network...")
-            serial = wait_for_phone(15)
+            try:
+                serial = phone.select_device(phone.ensure_device(wait=10, paired_host=addr.rsplit(":", 1)[0]))
+            except phone.PhoneError:
+                serial = ""
             if not serial:
                 say("Not found automatically (some networks and firewalls block discovery).")
                 main = ask("Address at the top of the Wireless debugging screen (IP address & port)")
-                if main:
-                    phone._host("connect", main, timeout=10)
-                    serial = wait_for_phone(10)
-                    if serial:
-                        save({key_name("ADB_DEVICE"): main})
-                        note("Saved this address. It changes when wireless debugging restarts; "
-                             "rerun `claude-tele-connect setup --step phone` if the phone isn't found later.")
+                if re.fullmatch(r"[\w.\-]+:\d+", main):
+                    try:
+                        serial = phone.select_device(phone.ensure_device(wait=10, device=main))
+                    except phone.PhoneError as e:
+                        bad(str(e))
             break
     if not serial:
         bad("The phone didn't show up.")
         say("Check the cable or Wi-Fi, that debugging is on and you tapped Allow, then rerun:")
         say("  claude-tele-connect setup --step phone")
         return False
+    phone.remember_device()
     ok(f"Phone connected: {phone_model() or serial} ({serial})")
     if how == "wifi":
         note("Wireless debugging turns itself off when the phone changes Wi-Fi or restarts; turn it back on then.")
@@ -422,6 +437,7 @@ def step_phone() -> bool:
 
 def step_check() -> bool:
     phone.ensure_device()
+    phone.remember_device()
     say("Copying the helper program to the phone and checking what it supports...")
     phone.push_dex()
     info = phone.probe()
