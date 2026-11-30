@@ -81,3 +81,9 @@ goodbye", `--max-minutes 2`). That guide's rules apply: show the exact call and 
 Afterwards, tell them what the transcript shows and that setup is done. Mention that wireless debugging
 turns itself off when the phone changes Wi-Fi or restarts; turning it back on is all that's needed
 (`claude-tele-connect phone status` shows whether the phone is reachable).
+
+## Reporting setup problems
+
+If a problem remains after troubleshooting, offer to file an issue for the user. If the user or agent fixes
+the project, offer to open a pull request. Get the user's approval before posting. Follow the
+[contribution instructions for agents](https://github.com/CyberTron957/claude-tele-connect/blob/master/docs/ai.md#report-a-problem-or-contribute-a-fix).

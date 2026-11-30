@@ -84,3 +84,7 @@ booked or agreed unless the transcript shows the other person clearly confirmed 
 | "... isn't configured" / "your name isn't set" / a missing key | Follow `claude-tele-connect guide setup`: `claude-tele-connect status --json` says what to do. |
 | "phone is already in a call" | Wait until the user's current call ends. |
 | `ended_by` is "phone audio never became ready" | Run `claude-tele-connect check --json`; the phone may need Bluetooth audio mode. |
+
+If troubleshooting leaves a project bug unresolved, offer to file an issue for the user. If the user or
+agent fixes the project, offer to open a pull request. Get the user's approval before posting. Follow the
+[contribution instructions for agents](https://github.com/CyberTron957/claude-tele-connect/blob/master/docs/ai.md#report-a-problem-or-contribute-a-fix).

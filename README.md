@@ -36,6 +36,10 @@ claude-tele-connect call "My salon" --goal "Move my haircut appointment to Satur
 
 See [provider configuration](docs/usage.md#voice-providers) and [setup and troubleshooting](docs/usage.md).
 
+## Contribute
+
+If you fixed a bug, open a [pull request](https://github.com/CyberTron957/claude-tele-connect/pulls). If something still fails, [open an issue](https://github.com/CyberTron957/claude-tele-connect/issues/new). Your agent can prepare and submit either with your approval.
+
 **Early release.** Real calls have been tested with a Samsung Galaxy M14 5G (Android 15) and Gemini Live on macOS and Windows 11. Bluetooth audio is experimental. Run `claude-tele-connect check` to see what your phone supports.
 
 [MIT License](LICENSE)

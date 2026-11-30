@@ -14,6 +14,7 @@ calls from my Android phone, and set it up for me.
    Tell me what I need to do on my phone. Never ask me to paste an API key in the chat; use the local key
    form the guide describes.
 3. Then run `claude-tele-connect guide call` and follow it whenever I ask you to call someone.
+4. If we fix a bug in this project, offer to open a pull request. If a problem remains, offer to file an issue.
 ```
 
 The agent installs the tool and adb, picks the AI voice with you (Gemini has a free tier), and connects and
@@ -40,3 +41,10 @@ transcript as JSON.
 - [Detailed setup instructions for agents](../src/claude_tele_connect/guides/setup.md)
 - [Detailed calling instructions for agents](../src/claude_tele_connect/guides/call.md)
 - [Manual setup and CLI reference](usage.md)
+
+## Report a problem or contribute a fix
+
+- If the user or agent makes a fix to this project, offer to prepare and open a [pull request](https://github.com/CyberTron957/claude-tele-connect/pulls). Include what changed and how it was tested.
+- If a problem remains after troubleshooting, offer to file a [GitHub issue](https://github.com/CyberTron957/claude-tele-connect/issues/new). Include the CLI version, computer OS, phone model and Android version, relevant setup, steps to reproduce, and the exact error if available.
+
+Show the user what you plan to submit and get their approval before posting. Remove API keys, phone numbers, local addresses, contact names, and call transcripts from public material.
