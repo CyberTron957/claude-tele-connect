@@ -296,7 +296,7 @@ settings when you're not using it.
 
 - You are responsible for every call. Only call people and businesses that would expect it.
 - Calls from your number are covered by the consent, recording and unsolicited-call rules where you live
-  (for example TRAI in India, TCPA in the US). Don't use this for cold calling, marketing or scams.
+  (for example TRAI in India, TCPA in the US).
 - The AI always says it is an AI assistant calling on your behalf. Don't remove that.
 - claude-tele-connect refuses to dial emergency numbers. Call emergency services yourself.
 - Transcripts in `~/.claude-tele-connect/calls` contain other people's words. Keep them private.

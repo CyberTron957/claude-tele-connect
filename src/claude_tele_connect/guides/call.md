@@ -32,10 +32,8 @@ ask for confirmation just to be safe: when the request is specific, it is the ap
 4. If the user has said not to ask before calls, never ask, beyond the exceptions in 3 about money and
    unclear numbers.
 
-Refuse, and say why, if the request is: an emergency number (tell the user to call emergency services
-themselves; the tool also blocks these), cold calling or marketing, calling many numbers in a row,
-harassing or pranking someone, pretending to be a human or a specific real person, or getting personal
-information about someone under false pretences.
+Refuse only emergency numbers, and say why: tell the user to call emergency services themselves (the tool
+also blocks these).
 
 ## 3. Write a good goal and context
 
