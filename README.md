@@ -2,7 +2,13 @@
 
 Let Claude Code, Codex, or another AI agent make phone calls from **your Android phone and SIM**. The other person sees your usual number and hears an AI assistant calling on your behalf.
 
-## Quick start
+## Install
+
+**Give [this repo link](https://github.com/CyberTron957/claude-tele-connect) to your agent and ask it to install.**
+
+The [AI agent guide](docs/ai.md) has a copy-paste prompt for Codex and other agents, plus Claude Code plugin instructions.
+
+### Manual install
 
 You’ll need an Android 13+ phone with an active SIM, [uv](https://docs.astral.sh/uv/getting-started/installation/) on your computer, and a voice provider such as Gemini Live or OpenAI Realtime.
 
@@ -20,9 +26,15 @@ The setup wizard walks you through the voice provider and connecting your phone.
 claude-tele-connect call "My salon" --goal "Move my haircut appointment to Saturday afternoon"
 ```
 
-To have your AI agent install and run it for you, copy the prompt in the [AI agent guide](docs/ai.md). That guide also covers the Claude Code plugin.
+## Supported voice providers
 
-For phone setup, provider options, and troubleshooting, see [Setup and usage](docs/usage.md).
+- **Gemini Live** via Google AI Studio or Vertex AI
+- **OpenAI Realtime**
+- **Grok Voice** via Pipecat
+- **Custom pipeline** via Pipecat, with options such as Deepgram, Claude, and ElevenLabs
+- **Local pipeline** with Whisper, Ollama, and Kokoro
+
+See [provider configuration](docs/usage.md#voice-providers) and [setup and troubleshooting](docs/usage.md).
 
 **Early release.** Real calls have been tested with a Samsung Galaxy M14 5G (Android 15) and Gemini Live on macOS and Windows 11. Bluetooth audio is experimental. Run `claude-tele-connect check` to see what your phone supports.
 
