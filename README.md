@@ -5,10 +5,11 @@ Let Claude Code, Codex, or another AI agent make phone calls from **your Android
 **Free to try with Gemini Live.** Get a [Google AI Studio API key](https://aistudio.google.com/apikey) from a project without billing enabled and choose Gemini in setup. The default model (`gemini-3.8-live`) supports audio input and output on the [rate-limited Gemini API free tier](https://aistudio.google.com/docs/pricing). Normal carrier charges still apply.
 
 ## Install
+Paste this in Claude Code/Codex/or any other agent:
 
-**Give [this repo link](https://github.com/CyberTron957/claude-tele-connect) to your agent and ask it to install.**
-
-The [AI agent guide](docs/ai.md) has a copy-paste prompt for Codex and other agents, plus Claude Code plugin instructions.
+```
+> Install and setup github.com/CyberTron957/claude-tele-connect
+```
 
 ### Manual install
 
